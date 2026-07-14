@@ -13,6 +13,7 @@ def product_catalog(request):
     context = {
         'products': products,
         'ENABLE_REPORTS': getattr(settings, 'ENABLE_REPORTS', False),
+        'ENABLE_NOTIFICATIONS': getattr(settings, 'ENABLE_NOTIFICATIONS', False),
         'PRODUCT_NAME': getattr(settings, 'ACTIVE_PRODUCT', {}).get('NAME', 'E-commerce SPL')
     }
     return render(request, 'core/catalog.html', context)

@@ -46,3 +46,34 @@ class SPLVariabilityTests(TestCase):
         self.assertNotContains(response, 'id="btn-export-pdf"')
         self.assertNotContains(response, 'Exportar Catálogo a PDF')
 
+    @override_settings(ENABLE_NOTIFICATIONS=True)
+    def test_notifications_enabled_behavior(self):
+        self.reload_urls()
+        
+        # Verify URL is resolvable
+        try:
+            url = reverse('notifications:api')
+            self.assertEqual(url, '/notifications/api/')
+        except NoReverseMatch:
+            self.fail("notifications:api should be resolvable when ENABLE_NOTIFICATIONS is True")
+            
+        # Verify API returns 200 and JSON with notifications
+        response = self.client.get(reverse('notifications:api'))
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response['Content-Type'], 'application/json')
+        self.assertContains(response, 'Oferta Especial')
+        self.assertContains(response, 'Smartphone X')
+
+    @override_settings(ENABLE_NOTIFICATIONS=False)
+    def test_notifications_disabled_behavior(self):
+        self.reload_urls()
+        
+        # Verify URL is NOT resolvable
+        with self.assertRaises(NoReverseMatch):
+            reverse('notifications:api')
+            
+        # Verify HTML does NOT contain notifications element
+        response = self.client.get(reverse('core:catalog'))
+        self.assertEqual(response.status_code, 200)
+        self.assertNotContains(response, 'id="notificationWrapper"')
+

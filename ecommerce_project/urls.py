@@ -26,3 +26,6 @@ urlpatterns = [
 # Conditional routing based on the active SPL configuration
 if getattr(settings, 'ENABLE_REPORTS', False):
     urlpatterns.append(path('reports/', include('reports.urls')))
+
+if getattr(settings, 'ENABLE_NOTIFICATIONS', False):
+    urlpatterns.append(path('notifications/', include('notifications.urls')))

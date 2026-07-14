@@ -4,12 +4,14 @@
 PRODUCT_A = {
     'NAME': 'E-commerce Básico (Producto A)',
     'ENABLE_REPORTS': False,
+    'ENABLE_NOTIFICATIONS': False,
 }
 
 # Product B: Complete E-commerce system with reports
 PRODUCT_B = {
     'NAME': 'E-commerce Completo (Producto B)',
     'ENABLE_REPORTS': True,
+    'ENABLE_NOTIFICATIONS': True,
 }
 
 # Selection of the active product variant

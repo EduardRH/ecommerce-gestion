@@ -43,9 +43,13 @@ INSTALLED_APPS = [
 # --- SOFTWARE PRODUCT LINE VARIABILITY CONFIGURATION ---
 from ecommerce_project.config_product import ACTIVE_PRODUCT
 ENABLE_REPORTS = ACTIVE_PRODUCT.get('ENABLE_REPORTS', False)
+ENABLE_NOTIFICATIONS = ACTIVE_PRODUCT.get('ENABLE_NOTIFICATIONS', False)
 
 if ENABLE_REPORTS:
     INSTALLED_APPS.append('reports')
+
+if ENABLE_NOTIFICATIONS:
+    INSTALLED_APPS.append('notifications')
 # -------------------------------------------------------
 
 MIDDLEWARE = [
