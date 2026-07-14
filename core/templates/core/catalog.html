@@ -1,0 +1,221 @@
+{% extends 'core/base.html' %}
+
+{% block extra_css %}
+<style>
+    .catalog-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2.5rem;
+        flex-wrap: wrap;
+        gap: 1.5rem;
+    }
+
+    .catalog-title h1 {
+        font-size: 2.25rem;
+        font-weight: 700;
+        letter-spacing: -0.5px;
+        margin-bottom: 0.5rem;
+    }
+
+    .catalog-title p {
+        color: var(--text-secondary);
+    }
+
+    .btn-export {
+        background: var(--gradient-btn);
+        color: white;
+        border: none;
+        padding: 0.8rem 1.6rem;
+        font-family: inherit;
+        font-size: 0.95rem;
+        font-weight: 600;
+        border-radius: 12px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        text-decoration: none;
+        box-shadow: 0 4px 15px rgba(236, 72, 153, 0.2);
+        transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .btn-export:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 20px rgba(236, 72, 153, 0.4);
+        filter: brightness(1.1);
+    }
+
+    .btn-export:active {
+        transform: translateY(0);
+    }
+
+    .btn-export svg {
+        width: 20px;
+        height: 20px;
+        fill: currentColor;
+    }
+
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 2rem;
+    }
+
+    .product-card {
+        background: var(--glass-bg);
+        border: 1px solid var(--glass-border);
+        border-radius: 20px;
+        padding: 2rem;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        position: relative;
+        overflow: hidden;
+        transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275), border-color 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .product-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: var(--gradient-accent);
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .product-card:hover {
+        transform: translateY(-8px);
+        border-color: rgba(99, 102, 241, 0.4);
+        box-shadow: var(--shadow-glow);
+    }
+
+    .product-card:hover::before {
+        opacity: 1;
+    }
+
+    .product-details h3 {
+        font-size: 1.4rem;
+        font-weight: 600;
+        margin-bottom: 0.75rem;
+        color: var(--text-primary);
+    }
+
+    .product-details p {
+        font-size: 0.95rem;
+        color: var(--text-secondary);
+        line-height: 1.6;
+        margin-bottom: 1.5rem;
+        min-height: 4.8rem;
+    }
+
+    .product-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        border-top: 1px solid rgba(255, 255, 255, 0.05);
+        padding-top: 1.25rem;
+        margin-top: auto;
+    }
+
+    .price-tag {
+        font-size: 1.6rem;
+        font-weight: 700;
+        color: #38bdf8; /* Cyan */
+    }
+
+    .btn-buy {
+        background: rgba(255, 255, 255, 0.06);
+        color: var(--text-primary);
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        padding: 0.6rem 1.2rem;
+        font-family: inherit;
+        font-weight: 500;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .btn-buy:hover {
+        background: rgba(255, 255, 255, 0.12);
+        border-color: rgba(255, 255, 255, 0.2);
+    }
+
+    /* Panel de Estado SPL */
+    .spl-info-panel {
+        background: rgba(15, 23, 42, 0.4);
+        border: 1px dashed rgba(99, 102, 241, 0.2);
+        border-radius: 12px;
+        padding: 1rem;
+        margin-bottom: 2rem;
+        font-size: 0.85rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .status-active {
+        color: #4ade80;
+        font-weight: 600;
+    }
+
+    .status-inactive {
+        color: #f87171;
+        font-weight: 600;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="spl-info-panel">
+    <div>
+        <strong>SPL Diagnóstico:</strong> Configuración del Producto Activo: <code>{{ PRODUCT_NAME }}</code>
+    </div>
+    <div>
+        Módulo Reportes (PDF): 
+        {% if ENABLE_REPORTS %}
+            <span class="status-active">HABILITADO (Compilado en Variant)</span>
+        {% else %}
+            <span class="status-inactive">DESHABILITADO (Excluido de Variant)</span>
+        {% endif %}
+    </div>
+</div>
+
+<div class="catalog-header">
+    <div class="catalog-title">
+        <h1>Catálogo de Productos</h1>
+        <p>Listado de dispositivos de alta tecnología disponibles en el sistema.</p>
+    </div>
+    
+    <!-- 2. MODULARIZACIÓN Y SEPARACIÓN DE VARIANTES -->
+    <!-- Evaluación condicional con un 'if' para mostrar u ocultar el botón de exportación -->
+    {% if ENABLE_REPORTS %}
+        <a href="{% url 'reports:export_pdf' %}" class="btn-export" id="btn-export-pdf">
+            <svg viewBox="0 0 24 24">
+                <path d="M19 12v7H5v-7H3v7c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2v-7h-2zm-6 .67l2.59-2.58L17 11.5l-5 5-5-5 1.41-1.41L11 12.67V3h2v9.67z"/>
+            </svg>
+            Exportar Catálogo a PDF
+        </a>
+    {% endif %}
+</div>
+
+<div class="product-grid">
+    {% for product in products %}
+        <div class="product-card">
+            <div class="product-details">
+                <h3>{{ product.name }}</h3>
+                <p>{{ product.description }}</p>
+            </div>
+            <div class="product-footer">
+                <span class="price-tag">${{ product.price }}</span>
+                <button class="btn-buy" onclick="alert('Funcionalidad de compra de {{ product.name }} simulada.')">Comprar</button>
+            </div>
+        </div>
+    {% empty %}
+        <p>No hay productos en el catálogo actualmente.</p>
+    {% endfor %}
+</div>
+{% endblock %}
